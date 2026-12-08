@@ -1,0 +1,24 @@
+{
+  "title": "Summon Jot",
+  "rules": [
+    {
+      "description": "Summon Jot",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "d",
+            "modifiers": {
+              "mandatory": ["command", "shift"]
+            }
+          },
+          "to": [
+            {
+              "shell_command": "open -a 'Jot'"
+            }
+          ],
+          "type": "basic"
+        }
+      ]
+    }
+  ]
+}
