@@ -1,23 +1,6 @@
--- 同级目录创建local-config.lua，内容如下
--- return {
--- 	api_url = "",
--- 	api_key = "",
--- 	model = "",
--- }
-
 local wezterm = require("wezterm")
-local ai_helper = require("ai-helper")
 local act = wezterm.action
 
--- 加载本地配置（如果存在）
-local local_config = {}
-local ok, result = pcall(require, "local-config")
-if ok then
-	local_config = result
-	wezterm.log_info("Loaded local.config")
-else
-	wezterm.log_info("local.config not found")
-end
 -- This will hold the configuration.
 local config = wezterm.config_builder()
 
@@ -141,7 +124,7 @@ config.font = wezterm.font_with_fallback({
 -- config.macos_window_background_blur = 5 -- 背景模糊
 config.window_close_confirmation = "NeverPrompt"
 -- config.disable_default_key_bindings = true
-config.leader = { key = "s", mods = "CTRL", timeout_milliseconds = 1500 }
+config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 1500 }
 -- 滚动缓存区
 config.scrollback_lines = 35000
 config.keys = {
@@ -297,12 +280,5 @@ config.inactive_pane_hsb = {
 	saturation = 0.3, -- 降低饱和度
 	brightness = 0.4, -- 降低亮度，让非活动窗格变暗
 }
-
-ai_helper.apply_to_config(config, {
-	type = "http",
-	api_url = local_config.api_url,
-	api_key = local_config.api_key,
-	model = local_config.model,
-})
 
 return config

@@ -11,6 +11,10 @@ ln -s ~/project/dotconfig/vscode_keybindings.json /Users/xuekai/Library/Applicat
 # ================wezterm
 mkdir ~/.config
 ln -s ~/project/dotconfig/wezterm ~/.config/wezterm
+
+# ================ghostty（macOS）
+ln -sfn ~/project/dotconfig/ghostty ~/.config/ghostty
+
 # ================neovim相关
 ln -s ~/project/dotconfig/nvim ~/.config/nvim
 
@@ -82,4 +86,3 @@ https://github.com/ferstar/gestures/releases
 	[Install]
 	WantedBy=default.target
 ```
-

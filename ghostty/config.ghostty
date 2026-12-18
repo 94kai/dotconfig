@@ -1,0 +1,105 @@
+# =============================================================================
+# Ghostty 配置文件（本机版本：Ghostty 1.4.0，macOS）
+# -----------------------------------------------------------------------------
+# 文件位置：
+#   仓库：~/project/dotconfig/ghostty/config.ghostty
+#   软链：~/.config/ghostty -> ~/project/dotconfig/ghostty
+#   macOS 的默认位置是 ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty，
+#   Ghostty 首次启动曾在那里自动生成过一份纯注释模板；现在把它指向本配置，避免两份文件产生歧义。
+#
+# 设计思路（参考 Jake Wharton 的极简 Ghostty 配置）：
+#   - 外层 Ghostty 只做终端本身的事：字体、主题、颜色、透明度、输入手感、鼠标复制。
+#   - 不做多路复用、不管 session、不配分屏快捷键；这些全部交给 tmux。
+#   - 语法：每行 key = value；# 开头是注释；等号两侧空格可有可无。
+#   - 改完可执行 `ghostty +validate-config` 校验；
+#     运行中默认自动重载，也可按 Cmd+Shift+, 手动重载；
+#     但 background-opacity 在 macOS 上必须完全退出再启动 Ghostty 才生效。
+# =============================================================================
+
+# =============================================================================
+# 一、外观
+# =============================================================================
+
+# 使用的配色主题。
+# Moonfly 是 Ghostty 内置主题（无需下载），背景 #080808 接近纯黑、前景中性灰，
+# 比之前的 Catppuccin Mocha（背景 #1e1e2e，偏蓝紫）更黑、更中性。
+# tmux 状态栏仍保留 Catppuccin Mocha 配色，和外层终端互不影响。
+# 其他内置主题可用 `ghostty +list-themes` 预览；不写这行则用 Ghostty 自带默认主题。
+# 注意内置主题名区分大小写；带空格的名字（如 "Catppuccin Mocha"）也是合法的。
+theme = Moonfly
+
+# 主字体族。Ghostty 会按这里的顺序做字形回退，可以重复写多行 font-family。
+# 本机实际安装并可被 Ghostty 发现的是 Hack Nerd Font Mono（带 Nerd Font 图标）。
+# 之前 WezTerm 里写的 JetBrains Mono / Maple Mono NF 当前没有作为系统字体安装。
+# 想用 JetBrains Mono：brew install --cask font-jetbrains-mono-nerd-font 后，
+# 把下面改成 font-family = JetBrainsMono Nerd Font 或 JetBrains Mono 即可。
+# 中文等缺字由 macOS 系统字体回退自动补全，不需要在这里额外写 PingFang SC。
+font-family = Hack Nerd Font Mono
+
+# 字号（单位 pt）。Ghostty 默认是 13，保持不变；想更大可改 14/15。
+# 运行中可用 Cmd+= / Cmd+- / Cmd+0 临时放大、缩小、重置。
+font-size = 13
+
+# 窗口内容的水平内边距，单位是像素/点（12 也可以，按你屏幕观感调）。
+# 原 WezTerm 配置是四边 15px，这里收到横向 10、纵向 8，稍微紧凑一点。
+window-padding-x = 10
+
+# 窗口内容的垂直内边距。
+window-padding-y = 8
+
+# 整个终端窗口背景的不透明度：1 为完全不透明，0.8 表示 80% 不透明（更明显地透出桌面）。
+# Jake 用的是 0.9；这里调成 0.8，透明度更大一些。
+# macOS 上修改此项需要完全重启 Ghostty 才生效。
+background-opacity = 0.8
+
+# 让显式设置了背景色的格子也使用上面的透明度（Ghostty 1.2+，默认 false）。
+# 默认只把“终端默认背景”做半透明；tmux 状态栏、非活动 pane 被 dim 压暗后的背景、
+# nvim 显式设置的背景色都属于“显式背景”，默认会保持完全实色，于是出现
+# “活动 pane 透明、失焦 pane 死黑、tmux 底栏不透明”的不一致。
+# 设为 true 后所有格子统一参与窗口透明度，桌面会均匀透出来。
+# 注意：这里只负责“有没有 alpha”。深色格子叠在深色桌面上本来就变化很小，
+# 所以 nvim 的底色也不能设成接近纯黑，否则看起来就像没有透明。
+background-opacity-cells = true
+
+# 当背景不透明度 < 1 时启用背景模糊；数值越大越模糊，设为 false/0 即关闭。
+# 这里用 5，比较轻的毛玻璃，不会糊得看不清字。同样参考 Jake 的配置。
+background-blur = 5
+
+# =============================================================================
+# 二、手感 / 行为
+# =============================================================================
+
+# 鼠标拖选文本后自动复制到系统剪贴板（Ghostty 默认 none 不自动复制）。
+# clipboard 表示只写系统剪贴板；Linux 上若要同时写 primary selection 可改 both。
+# 注意：一旦在 tmux 里开启 mouse on，内层拖选通常由 tmux 接管并走 tmux 的复制逻辑。
+copy-on-select = clipboard
+
+# 打字时立即隐藏鼠标指针，移动鼠标后再显示，避免大光标挡住终端文字（参考 Jake）。
+mouse-hide-while-typing = true
+
+# 窗口缩放时按“字符格”的整数倍步进（macOS 原生特性），避免出现半个字符的挤压。
+# 参考 Jake。若不写默认是 false（按像素自由缩放）。
+window-step-resize = true
+
+# 是否保存/恢复上次退出时的窗口状态（窗口位置、大小、tabs 等）。
+# 可选 default / never / always。Jake 用 always；这里用 never：
+# 因为持久状态（项目、agent、分屏布局）都由 tmux server 管理，外层窗口保持无状态更干净，
+# 每次打开 Ghostty 都是全新窗口，再由你 attach 回 tmux 对应 session。
+window-save-state = never
+
+# 外层 Ghostty 自己保留的滚动回滚行数上限。默认 lines 不限制、由默认 50MB 字节上限兜底。
+# 这里显式设 35000 行，延续之前 WezTerm 的 scrollback_lines = 35000，也够覆盖 tmux 切屏内容。
+# 真正的长历史（10 万行）由 tmux.history-limit 管，不靠外层终端。
+scrollback-limit-lines = 35000
+
+# =============================================================================
+# 三、macOS 平台相关
+# =============================================================================
+
+# 把 macOS 的 Option 键当作 Alt 传给终端内的程序，
+# 这样 nvim/tmux 里的 Alt 组合键可用，而不是输入特殊 Unicode 字符（参考 Jake）。
+# macOS 默认是否开启取决于键盘布局，这里强制 true。
+macos-option-as-alt = true
+
+# macOS 标题栏是否显示代表当前工作目录的文件夹代理小图标；hidden 隐藏，更清爽（参考 Jake）。
+macos-titlebar-proxy-icon = hidden

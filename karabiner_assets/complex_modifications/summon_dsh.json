@@ -1,0 +1,40 @@
+{
+  "title": "Summon DSH Apps",
+  "rules": [
+    {
+      "description": "Summon DshMac, DshDevBox, DshNas (Command + 1/2/3)",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "1",
+            "modifiers": {
+              "mandatory": ["command"]
+            }
+          },
+          "to": [{ "shell_command": "open -a 'DshMac'" }],
+          "type": "basic"
+        },
+        {
+          "from": {
+            "key_code": "2",
+            "modifiers": {
+              "mandatory": ["command"]
+            }
+          },
+          "to": [{ "shell_command": "open -a 'DshDevBox'" }],
+          "type": "basic"
+        },
+        {
+          "from": {
+            "key_code": "3",
+            "modifiers": {
+              "mandatory": ["command"]
+            }
+          },
+          "to": [{ "shell_command": "open -a 'DshNas'" }],
+          "type": "basic"
+        }
+      ]
+    }
+  ]
+}
