@@ -33,12 +33,11 @@ ln -s ~/project/dotconfig/zshrc ~/.zshrc
 ln -s ~/project/dotconfig/p10k.zsh ~/.p10k.zsh
 
 # ================tmux相关
-ln -s ~/project/dotconfig/tmux.conf ~/.tmux.conf
-# 克隆tmux的插件管理器
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-# 重启tmux
-# Ctrl-s shift-I 安装tmux插件
-> linux上显示有问题，tmux可以切换到linux分支
+# macOS / Linux 通用，无 TPM、无第三方插件（需要 tmux >= 3.2）
+ln -sf ~/project/dotconfig/tmux.conf ~/.tmux.conf
+# 直接运行 tmux；或按项目命名 session：
+# tmux new -s <name>     新建 session
+# tmux attach -t <name>  重新接入
 
 
 # ================ideavim相关
