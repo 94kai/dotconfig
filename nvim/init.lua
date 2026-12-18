@@ -1,3 +1,8 @@
+-- 禁用旧 netrw，让 Neovim 0.13 内置的 dir.lua 接管目录浏览。
+-- 必须在启动早期设置：nvim-tree 是懒加载的，等它 setup 时再设置就太晚了。
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 require("functions")
 require("native-config")
 require("autocmds")
@@ -22,4 +27,3 @@ end
 local nvim_config_dir = vim.fn.stdpath('config')
 vim.cmd('source ' .. nvim_config_dir .. '/vimscript/argtextobj.vim')
 -- 引入vimscript end
-

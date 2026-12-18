@@ -7,18 +7,6 @@ if not status then
   ignorePlugin = {}
 end
 
-local nvimTreeConfig = {
-  "kyazdani42/nvim-tree.lua",
-  config = function()
-    require("plugins.nvim-tree")
-  end,
-}
-
-if isOpenDir() ~= 1 then
-  keymap("n", "<C-f>", "<CMD>NvimTreeToggle<CR>")
-  nvimTreeConfig.cmd = { "NvimTreeToggle", "NvimTreeFocus" }
-end
-
 local commonConfig = {
   {
     -- lsp的配置
@@ -97,7 +85,6 @@ else
   return {
     ignorePlugin,
     commonConfig,
-    nvimTreeConfig,
     {
       -- 按"会在侧面显示寄存器列表
       "junegunn/vim-peekaboo",
@@ -200,13 +187,35 @@ else
       priority = 1000, -- Ensure it loads first
       config = function()
         require("onedarkpro").setup({
+          -- 编辑区背景交给 Ghostty：onedarkpro 的 transparency 会把 Normal/NormalNC、
+          -- 行号栏 SignColumn、空白区、状态栏、标签栏等的背景设为 NONE，终端不再画底色，
+          -- Ghostty 的 background-opacity 才能直接透出桌面。
+          -- 保留中性炭灰色板，供选区、补全菜单等需要独立底色的高亮使用。
+          colors = {
+            onedark_dark = {
+              fg = "#d0d0d0",           -- 中性浅灰前景，在炭灰半透明底上对比够用
+              bg = "#1e1e1e",           -- 调色板里的中性炭灰；Normal 本身已是 NONE，此值供其他高亮派生
+              color_column = "#282828", -- 对齐参考线
+              fold = "#252525",         -- 折叠相关高亮取色用（Folded 自身透明）
+              float_bg = "#303030",     -- 补全菜单 Pmenu 等浮层的淡炭灰底色
+              bg_statusline = "#242424", -- 调色板里的状态栏备用色（本配置的 lualine 已透明）
+              indentline = "#3a3a3a",   -- indent-blankline 缩进参考线
+            },
+          },
+          highlights = {
+            -- 当前行不填底色，只用亮色粗体行号提示位置。
+            CursorLine = { bg = "NONE", ctermbg = "NONE" },
+            CursorLineNr = { fg = "#d55fde", bg = "NONE", ctermbg = "NONE", bold = true },
+            CursorLineNrNC = { link = "LineNrNC" },
+            CursorLineNrNCQuickFix = { link = "LineNrNC" },
+          },
           options = {
             transparency = true,
-            cursorline = true,
           },
         })
         -- 设置vscode风格的colorscheme
         vim.cmd("colorscheme onedark_dark")
+        vim.opt.cursorlineopt = "number"
         vim.cmd("highlight Visual guibg=#3498db") -- 选中的背景色
         vim.cmd("highlight Visual guifg=white") -- 选中的前景色
       end,
@@ -289,22 +298,6 @@ else
     --     require("plugins.nvim-treesitter")
     --   end,
     -- },
-    {
-      -- 支持通过c-hjkl切换vim/tmux的window
-      "christoomey/vim-tmux-navigator",
-      cmd = {
-        "TmuxNavigateLeft",
-        "TmuxNavigateDown",
-        "TmuxNavigateUp",
-        "TmuxNavigateRight",
-      },
-      keys = {
-        { "<c-h>", "<cmd><C-U>TmuxNavigateLeft<cr>" },
-        { "<c-j>", "<cmd><C-U>TmuxNavigateDown<cr>" },
-        { "<c-k>", "<cmd><C-U>TmuxNavigateUp<cr>" },
-        { "<c-l>", "<cmd><C-U>TmuxNavigateRight<cr>" },
-      },
-    },
     {
       "ibhagwan/fzf-lua",
       -- for icon support

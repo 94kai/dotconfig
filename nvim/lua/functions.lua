@@ -34,11 +34,3 @@ function _G.isWSL()
   local output = vim.fn.systemlist("uname -r")
   return not not string.find(output[1] or "", "WSL")
 end
-
-function _G.isOpenDir()
-  local argv = vim.fn.argv()
-  local argSize = table.getn(argv)
-  if argSize == 1 then
-    return vim.fn.isdirectory(argv[1])
-  end
-end
